@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>gsxuza — Full-stack Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#070707;
+  --surface:#0E0E0E;
+  --surface2:#131313;
+  --border:#1C1C1C;
+  --blue:#1848B8;
+  --blue-d:rgba(24,72,184,.12);
+  --blue-glow:rgba(24,72,184,.25);
+  --white:#F2F2F0;
+  --muted:#555;
+  --muted2:#333;
+  --green:#4ADE80;
+  --code:#7AA3F5;
+  --mono:'JetBrains Mono',monospace;
+  --sans:'Space Grotesk',sans-serif;
+  --ease:cubic-bezier(.16,1,.3,1);
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--white);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+
+/* GRAIN */
+body::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.025;
+  background-image:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/></filter><rect width='200' height='200' filter='url(%23g)'/></svg>")}
+
+/* PROGRESS */
+#prog{position:fixed;top:0;left:0;height:1px;background:var(--blue);z-index:1000;width:0;box-shadow:0 0 8px var(--blue-glow)}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:100;border-bottom:1px solid transparent;transition:all .3s;padding:0 2rem}
+nav.solid{background:rgba(7,7,7,.95);backdrop-filter:blur(20px);border-bottom-color:var(--border)}
+.nav-inner{max-width:1040px;margin:0 auto;height:60px;display:flex;align-items:center;justify-content:space-between}
+.nav-logo{font-family:var(--mono);font-size:14px;color:var(--white);text-decoration:none;display:flex;align-items:center;gap:8px}
+.nav-logo .prompt{color:var(--green)}
+.nav-logo .cursor-blink{display:inline-block;width:2px;height:14px;background:var(--blue);margin-left:2px;animation:blink 1.2s step-end infinite;vertical-align:-1px}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.nav-links{display:flex;align-items:center;gap:1.75rem}
+.nav-links a{font-family:var(--mono);font-size:12px;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--white)}
+.nav-gh{display:inline-flex;align-items:center;gap:7px;font-family:var(--mono);font-size:12px;color:var(--white);background:var(--surface);border:1px solid var(--border);padding:8px 16px;border-radius:6px;text-decoration:none;transition:all .25s}
+.nav-gh:hover{border-color:var(--blue);color:var(--code)}
+
+/* HERO */
+.hero{min-height:100vh;display:flex;align-items:center;padding:100px 2rem 80px;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(24,72,184,.4),transparent)}
+.hero-glow{position:absolute;top:20%;left:50%;transform:translate(-50%,-50%);width:600px;height:300px;background:radial-gradient(ellipse,rgba(24,72,184,.08) 0%,transparent 70%);pointer-events:none}
+.hero-inner{max-width:1040px;margin:0 auto;width:100%;position:relative;z-index:1}
+
+/* TERMINAL */
+.terminal{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;max-width:680px;margin-bottom:56px;box-shadow:0 32px 80px rgba(0,0,0,.4)}
+.term-bar{background:#111;padding:12px 16px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--border)}
+.term-dot{width:10px;height:10px;border-radius:50%}
+.td1{background:#FF5F57}.td2{background:#FEBC2E}.td3{background:#28C840}
+.term-title{font-family:var(--mono);font-size:11px;color:var(--muted);margin-left:auto;margin-right:auto}
+.term-body{padding:20px 22px;font-family:var(--mono);font-size:13px;line-height:1.9;min-height:220px}
+.term-line{display:flex;gap:10px;opacity:0}
+.term-line.show{opacity:1}
+.term-prompt{color:var(--green);flex-shrink:0}
+.term-cmd{color:var(--white)}
+.term-out{color:var(--muted);padding-left:4px}
+.term-out .k{color:var(--code)}
+.term-out .v{color:#E2C08D}
+.term-out .s{color:var(--green)}
+.term-out .c{color:var(--muted2)}
+.term-cursor{display:inline-block;width:8px;height:14px;background:var(--blue);animation:blink 1s step-end infinite;vertical-align:-1px}
+
+.hero-headline{font-family:var(--sans);font-size:clamp(2.8rem,5.5vw,4.8rem);font-weight:700;line-height:.97;letter-spacing:-.04em;margin-bottom:22px}
+.hero-headline .dim{color:var(--muted)}
+.hero-sub{font-size:1rem;color:var(--muted);line-height:1.8;max-width:500px;margin-bottom:40px}
+.hero-badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:40px}
+.hbadge{font-family:var(--mono);font-size:11px;background:var(--blue-d);border:1px solid rgba(24,72,184,.2);color:var(--code);padding:5px 12px;border-radius:4px}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
+.cta-gh{font-family:var(--sans);font-weight:600;font-size:14px;background:var(--white);color:var(--bg);padding:13px 26px;border-radius:8px;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:all .25s var(--ease)}
+.cta-gh:hover{background:#E2E2E0;transform:translateY(-1px)}
+.cta-mail{font-family:var(--sans);font-weight:500;font-size:14px;color:var(--muted);padding:13px 22px;border-radius:8px;border:1px solid var(--border);text-decoration:none;transition:all .25s var(--ease)}
+.cta-mail:hover{color:var(--white);border-color:var(--muted2)}
+
+/* SCROLL REVEAL */
+.sr{opacity:0;transform:translateY(24px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.sr.s1{transition-delay:.07s}.sr.s2{transition-delay:.14s}.sr.s3{transition-delay:.21s}.sr.s4{transition-delay:.28s}
+.sr.in{opacity:1;transform:none}
+
+/* SECTION */
+section{padding:88px 2rem}
+.wrap{max-width:1040px;margin:0 auto}
+.sec-label{font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.14em;text-transform:uppercase;margin-bottom:18px;display:inline-flex;align-items:center;gap:10px}
+.sec-label::before{content:'//';color:var(--muted2);margin-right:2px}
+.h2{font-family:var(--sans);font-size:clamp(2rem,3.5vw,2.8rem);font-weight:700;letter-spacing:-.04em;line-height:1.05;margin-bottom:16px}
+.lead{font-size:.95rem;color:var(--muted);line-height:1.8;max-width:520px}
+
+/* STACK */
+.stack-section{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.stack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin-top:48px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.stack-col{background:var(--bg);padding:24px}
+.stack-col-title{font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:.12em;text-transform:uppercase;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid var(--border)}
+.stack-items{display:flex;flex-direction:column;gap:8px}
+.stack-item{font-family:var(--mono);font-size:12.5px;color:var(--muted);display:flex;align-items:center;gap:8px;transition:color .2s}
+.stack-item:hover{color:var(--white)}
+.stack-item::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--border);flex-shrink:0;transition:background .2s}
+.stack-item:hover::before{background:var(--blue)}
+.stack-item.primary{color:#999}
+.stack-item.primary::before{background:var(--blue)}
+
+/* PROJECTS */
+.projects-section{background:var(--bg)}
+.proj-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:52px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.proj-card{background:var(--surface);padding:32px;transition:background .3s;position:relative;overflow:hidden}
+.proj-card:hover{background:var(--surface2)}
+.proj-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--blue);opacity:0;transition:opacity .3s}
+.proj-card:hover::before{opacity:1}
+.proj-card.featured{grid-column:1/-1;border-bottom:1px solid var(--border)}
+.proj-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px}
+.proj-type{font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:.12em;text-transform:uppercase}
+.proj-status{font-family:var(--mono);font-size:10px;padding:3px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px}
+.status-live{background:rgba(74,222,128,.1);color:#4ADE80;border:1px solid rgba(74,222,128,.2)}
+.status-wip{background:rgba(251,191,36,.1);color:#FBB324;border:1px solid rgba(251,191,36,.2)}
+.status-open{background:var(--blue-d);color:var(--code);border:1px solid rgba(24,72,184,.2)}
+.status-dot{width:5px;height:5px;border-radius:50%;background:currentColor;animation:pulse-dot 2s infinite}
+@keyframes pulse-dot{0%,100%{opacity:1}50%{opacity:.4}}
+.proj-name{font-family:var(--sans);font-size:1.4rem;font-weight:700;letter-spacing:-.025em;margin-bottom:10px}
+.proj-desc{font-size:13.5px;color:var(--muted);line-height:1.75;margin-bottom:20px}
+.proj-arch{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:14px 16px;margin-bottom:18px;font-family:var(--mono);font-size:11.5px;color:#666;line-height:1.8}
+.arch-label{font-size:10px;color:var(--blue);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.arch-line{display:flex;gap:8px}
+.arch-k{color:var(--muted2)}.arch-v{color:#999}
+.proj-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:18px}
+.proj-tag{font-family:var(--mono);font-size:10.5px;background:var(--bg);color:var(--muted);border:1px solid var(--border);padding:3px 10px;border-radius:4px;transition:all .2s}
+.proj-tag:hover{border-color:rgba(24,72,184,.4);color:var(--code)}
+.proj-links{display:flex;gap:10px}
+.proj-link{font-family:var(--mono);font-size:11.5px;color:var(--muted);text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:color .2s}
+.proj-link:hover{color:var(--white)}
+.proj-link-gh{color:var(--code)}
+.proj-link-gh:hover{color:var(--white)}
+
+/* CURRENTLY BUILDING */
+.building-section{background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.atlas-card{border:1px solid rgba(24,72,184,.25);border-radius:12px;padding:36px;background:rgba(24,72,184,.04);position:relative;overflow:hidden;margin-top:48px}
+.atlas-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.atlas-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+.atlas-title{font-family:var(--sans);font-size:1.8rem;font-weight:700;letter-spacing:-.03em}
+.atlas-sub{font-size:13.5px;color:var(--muted);line-height:1.75;margin-bottom:24px;max-width:600px}
+.atlas-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:24px}
+.atlas-block{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:16px}
+.ab-label{font-family:var(--mono);font-size:10px;color:var(--blue);letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.ab-val{font-family:var(--mono);font-size:12.5px;color:#999;line-height:1.6}
+
+/* ABOUT */
+.about-section{background:var(--bg)}
+.about-grid{display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start;margin-top:52px}
+.about-left p{font-size:14.5px;color:var(--muted);line-height:1.85;margin-bottom:16px}
+.about-left a{color:var(--code);text-decoration:none}
+.about-left a:hover{text-decoration:underline}
+.about-right{display:flex;flex-direction:column;gap:1px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.about-row{background:var(--surface);padding:14px 18px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:13px}
+.about-row:hover{background:var(--surface2)}
+.ar-key{font-family:var(--mono);font-size:11px;color:var(--muted);min-width:110px}
+.ar-val{color:var(--white);text-align:right;font-size:12.5px}
+.ar-val.blue{color:var(--code)}
+.ar-val.green{color:var(--green)}
+
+/* CONTACT */
+.contact-section{background:var(--surface);border-top:1px solid var(--border)}
+.contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;margin-top:52px}
+.contact-title{font-family:var(--sans);font-size:2.4rem;font-weight:700;letter-spacing:-.04em;line-height:1.05;margin-bottom:16px}
+.contact-sub{font-size:.95rem;color:var(--muted);line-height:1.8}
+.contact-links{display:flex;flex-direction:column;gap:1px;border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.contact-link{background:var(--bg);padding:18px 22px;display:flex;align-items:center;justify-content:space-between;text-decoration:none;color:var(--white);transition:background .25s;border-bottom:1px solid var(--border)}
+.contact-link:last-child{border-bottom:none}
+.contact-link:hover{background:var(--surface2)}
+.cl-left{display:flex;align-items:center;gap:12px}
+.cl-icon{font-size:18px;width:36px;display:flex;justify-content:center}
+.cl-info p{font-family:var(--sans);font-weight:600;font-size:13.5px;margin-bottom:1px}
+.cl-info span{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.cl-arrow{color:var(--muted);font-size:16px;transition:all .2s}
+.contact-link:hover .cl-arrow{color:var(--white);transform:translateX(3px)}
+
+/* FOOTER */
+footer{background:var(--bg);border-top:1px solid var(--border);padding:24px 2rem}
+.foot-inner{max-width:1040px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+.foot-left{font-family:var(--mono);font-size:11px;color:var(--muted2)}
+.foot-right{font-family:var(--mono);font-size:11px;color:var(--muted2);display:flex;gap:20px}
+.foot-right a{color:var(--muted2);text-decoration:none;transition:color .2s}
+.foot-right a:hover{color:var(--muted)}
+
+/* RESPONSIVE */
+@media(max-width:960px){
+  .stack-grid{grid-template-columns:1fr 1fr}
+  .proj-grid{grid-template-columns:1fr}
+  .proj-card.featured{grid-column:auto}
+  .atlas-grid{grid-template-columns:1fr 1fr}
+  .about-grid,.contact-grid{grid-template-columns:1fr;gap:40px}
+}
+@media(max-width:640px){
+  section{padding:64px 1.25rem}
+  nav{padding:0 1.25rem}
+  .stack-grid{grid-template-columns:1fr}
+  .hero{padding:100px 1.25rem 64px}
+  .nav-links a:not(.nav-gh){display:none}
+  .atlas-grid{grid-template-columns:1fr}
+  .foot-inner{flex-direction:column;gap:12px;text-align:center}
+  .foot-right{justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+
+<nav id="nav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <span class="prompt">~/</span>gsxuza<span class="cursor-blink"></span>
+    </a>
+    <div class="nav-links">
+      <a href="#projects">projects</a>
+      <a href="#building">building</a>
+      <a href="#about">about</a>
+      <a href="https://github.com/gsxuza" target="_blank" class="nav-gh">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+        github
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-inner">
+    <div class="terminal sr" id="term">
+      <div class="term-bar">
+        <div class="term-dot td1"></div>
+        <div class="term-dot td2"></div>
+        <div class="term-dot td3"></div>
+        <span class="term-title">bash — 80×24</span>
+      </div>
+      <div class="term-body" id="termBody"></div>
+    </div>
+    <h1 class="hero-headline sr s1">
+      Full-stack dev.<br>
+      <span class="dim">JS/Node.js focus.</span>
+    </h1>
+    <p class="hero-sub sr s2">Building web systems and automations that solve real operational problems. 2 years shipping code, currently working on AI-powered tools for industrial environments.</p>
+    <div class="hero-badges sr s3">
+      <span class="hbadge">JavaScript</span>
+      <span class="hbadge">Node.js</span>
+      <span class="hbadge">Express</span>
+      <span class="hbadge">React</span>
+      <span class="hbadge">Python</span>
+      <span class="hbadge">FastAPI</span>
+      <span class="hbadge">Claude API</span>
+    </div>
+    <div class="hero-ctas sr s4">
+      <a href="https://github.com/gsxuza" target="_blank" class="cta-gh">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+        github.com/gsxuza
+      </a>
+      <a href="mailto:gsouza.6001@gmail.com" class="cta-mail">gsouza.6001@gmail.com</a>
+    </div>
+  </div>
+</section>
+
+<!-- STACK -->
+<section class="stack-section">
+  <div class="wrap">
+    <div class="sec-label sr">stack</div>
+    <h2 class="h2 sr s1">Tools & technologies</h2>
+    <div class="stack-grid">
+      <div class="stack-col sr s1">
+        <div class="stack-col-title">back-end</div>
+        <div class="stack-items">
+          <div class="stack-item primary">Node.js</div>
+          <div class="stack-item primary">Express.js</div>
+          <div class="stack-item primary">Python</div>
+          <div class="stack-item primary">FastAPI</div>
+          <div class="stack-item">REST API design</div>
+          <div class="stack-item">Railway · Vercel</div>
+        </div>
+      </div>
+      <div class="stack-col sr s2">
+        <div class="stack-col-title">front-end</div>
+        <div class="stack-items">
+          <div class="stack-item primary">JavaScript (ES6+)</div>
+          <div class="stack-item primary">React</div>
+          <div class="stack-item">HTML5 · CSS3</div>
+          <div class="stack-item">Responsive design</div>
+          <div class="stack-item">Base44</div>
+        </div>
+      </div>
+      <div class="stack-col sr s3">
+        <div class="stack-col-title">data & integrations</div>
+        <div class="stack-items">
+          <div class="stack-item primary">SQLite</div>
+          <div class="stack-item">PostgreSQL</div>
+          <div class="stack-item primary">Mercado Livre API</div>
+          <div class="stack-item primary">Claude API</div>
+          <div class="stack-item">RAG pipelines</div>
+          <div class="stack-item">OAuth 2.0</div>
+        </div>
+      </div>
+      <div class="stack-col sr s4">
+        <div class="stack-col-title">workflow</div>
+        <div class="stack-items">
+          <div class="stack-item primary">Git · GitHub</div>
+          <div class="stack-item">VS Code</div>
+          <div class="stack-item">Postman</div>
+          <div class="stack-item">PowerShell</div>
+          <div class="stack-item">GitHub Pages</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects-section" id="projects">
+  <div class="wrap">
+    <div class="sec-label sr">projects</div>
+    <h2 class="h2 sr s1">Shipped code.</h2>
+    <p class="lead sr s2">Real problems, real deployments. Not just tutorial projects.</p>
+    <div class="proj-grid" style="margin-top:48px">
+
+      <!-- ROSE ARTESANATOS — FEATURED -->
+      <div class="proj-card featured sr">
+        <div class="proj-meta">
+          <span class="proj-type">e-commerce · management system</span>
+          <span class="proj-status status-live"><span class="status-dot"></span>live in production</span>
+        </div>
+        <div class="proj-name">rose-artesanatos-sistema</div>
+        <p class="proj-desc">Full operational management system for an MDF handicraft store on Mercado Livre. Replaced a chaotic spreadsheet workflow with a unified dashboard covering inventory, orders, and automated financial reconciliation.</p>
+        <div class="proj-arch">
+          <div class="arch-label">Architecture</div>
+          <div class="arch-line"><span class="arch-k">backend   </span><span class="arch-v">Node.js + Express — REST API with JWT auth</span></div>
+          <div class="arch-line"><span class="arch-k">database  </span><span class="arch-v">SQLite — zero-config, embedded, fast enough for the load</span></div>
+          <div class="arch-line"><span class="arch-k">integration</span><span class="arch-v">Mercado Livre OAuth 2.0 + API v2 for orders sync</span></div>
+          <div class="arch-line"><span class="arch-k">deploy    </span><span class="arch-v">Railway — continuous deployment from GitHub main branch</span></div>
+          <div class="arch-line"><span class="arch-k">decision  </span><span class="arch-v">Chose SQLite over Postgres: single-user app, no concurrency needs</span></div>
+        </div>
+        <div class="proj-tags">
+          <span class="proj-tag">Node.js</span><span class="proj-tag">Express</span><span class="proj-tag">SQLite</span><span class="proj-tag">OAuth 2.0</span><span class="proj-tag">ML API v2</span><span class="proj-tag">Railway</span><span class="proj-tag">JavaScript</span>
+        </div>
+        <div class="proj-links">
+          <a href="https://github.com/gsxuza/rose-artesanatos-sistema" target="_blank" class="proj-link proj-link-gh">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+            github.com/gsxuza/rose-artesanatos-sistema
+          </a>
+        </div>
+      </div>
+
+      <!-- LIFEOS RPG -->
+      <div class="proj-card sr s1">
+        <div class="proj-meta">
+          <span class="proj-type">web app · gamification</span>
+          <span class="proj-status status-open"><span class="status-dot"></span>open source</span>
+        </div>
+        <div class="proj-name">lifeos-rpg</div>
+        <p class="proj-desc">Gamification system that turns personal development goals into RPG mechanics — XP, levels, missions, skill trees. Built as a personal project to explore stateful UI design and complex entity relationships.</p>
+        <div class="proj-arch">
+          <div class="arch-label">Key decisions</div>
+          <div class="arch-line"><span class="arch-k">approach  </span><span class="arch-v">Entity-based data model: characters, skills, quests</span></div>
+          <div class="arch-line"><span class="arch-k">challenge </span><span class="arch-v">XP calculation and level-up logic without game engine</span></div>
+        </div>
+        <div class="proj-tags">
+          <span class="proj-tag">JavaScript</span><span class="proj-tag">Base44</span><span class="proj-tag">CSS</span><span class="proj-tag">State management</span>
+        </div>
+        <div class="proj-links">
+          <a href="https://github.com/gsxuza/lifeos-rpg-do-desenvolvimento" target="_blank" class="proj-link proj-link-gh">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+            github.com/gsxuza/lifeos-rpg-do-desenvolvimento
+          </a>
+        </div>
+      </div>
+
+      <!-- CONTROLE CONSUMIVEIS -->
+      <div class="proj-card sr s2">
+        <div class="proj-meta">
+          <span class="proj-type">web app · industrial ops</span>
+          <span class="proj-status status-live"><span class="status-dot"></span>in use</span>
+        </div>
+        <div class="proj-name">controle-consumiveis</div>
+        <p class="proj-desc">Consumable stock control system for industrial environments. Real-time dashboard with reorder alerts and usage history — built from firsthand experience with the problem as a PCM analyst.</p>
+        <div class="proj-arch">
+          <div class="arch-label">Key decisions</div>
+          <div class="arch-line"><span class="arch-k">insight   </span><span class="arch-v">Designed by someone who lived the spreadsheet pain</span></div>
+          <div class="arch-line"><span class="arch-k">feature   </span><span class="arch-v">Threshold-based alerts before stock runs out</span></div>
+        </div>
+        <div class="proj-tags">
+          <span class="proj-tag">JavaScript</span><span class="proj-tag">Node.js</span><span class="proj-tag">Dashboard</span><span class="proj-tag">SQLite</span>
+        </div>
+        <div class="proj-links">
+          <a href="https://github.com/gsxuza/Controle-consumiveis-" target="_blank" class="proj-link proj-link-gh">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+            github.com/gsxuza/Controle-consumiveis-
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- CURRENTLY BUILDING -->
+<section class="building-section" id="building">
+  <div class="wrap">
+    <div class="sec-label sr">currently building</div>
+    <div class="atlas-card sr s1">
+      <div class="atlas-header">
+        <div>
+          <div style="font-family:var(--mono);font-size:11px;color:var(--blue);letter-spacing:.12em;text-transform:uppercase;margin-bottom:10px">AI · industrial tooling</div>
+          <div class="atlas-title">ATLAS</div>
+        </div>
+        <span class="proj-status status-wip" style="align-self:flex-start"><span class="status-dot"></span>in development</span>
+      </div>
+      <p class="atlas-sub">RAG-based AI assistant for industrial mechanics. Query maintenance manuals, get diagnostic suggestions, and retrieve machine history using natural language — instead of digging through physical binders or unorganized PDFs.</p>
+      <div class="atlas-grid">
+        <div class="atlas-block">
+          <div class="ab-label">backend</div>
+          <div class="ab-val">Python 3<br>FastAPI<br>RAG pipeline<br>Vector embeddings</div>
+        </div>
+        <div class="atlas-block">
+          <div class="ab-label">AI layer</div>
+          <div class="ab-val">Claude API<br>Structured prompts<br>3-section response format<br>Context management</div>
+        </div>
+        <div class="atlas-block">
+          <div class="ab-label">frontend</div>
+          <div class="ab-val">React<br>Chat interface<br>Document viewer<br>VS Code + PowerShell dev</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section class="about-section" id="about">
+  <div class="wrap">
+    <div class="sec-label sr">about</div>
+    <h2 class="h2 sr s1">The context.</h2>
+    <div class="about-grid">
+      <div class="about-left sr s1">
+        <p>I'm Guilherme — a Brazilian developer based in Guarulhos, SP. I work full-time as a PCM (Maintenance Planning & Control) analyst and build software in the hours that are left.</p>
+        <p>That background isn't just a fun fact. It means I understand what processes actually look like in industrial environments — the manual work, the bottlenecks, the things that should've been automated years ago. It shapes what I build and how I think about problems.</p>
+        <p>Currently studying IT and taking on freelance projects, with a focus on systems that replace manual workflows with something that actually works. No overengineering. No unnecessary complexity.</p>
+        <p>I write about this intersection of operational work and software development on <a href="https://instagram.com/gsxuza.dev" target="_blank">@gsxuza.dev</a>.</p>
+      </div>
+      <div class="about-right sr s2">
+        <div class="about-row"><span class="ar-key">location</span><span class="ar-val">Guarulhos, SP — Brazil</span></div>
+        <div class="about-row"><span class="ar-key">experience</span><span class="ar-val">2 years shipping code</span></div>
+        <div class="about-row"><span class="ar-key">day job</span><span class="ar-val">PCM Analyst (industrial)</span></div>
+        <div class="about-row"><span class="ar-key">studying</span><span class="ar-val">IT — in progress</span></div>
+        <div class="about-row"><span class="ar-key">primary lang</span><span class="ar-val blue">JavaScript</span></div>
+        <div class="about-row"><span class="ar-key">secondary</span><span class="ar-val blue">Python</span></div>
+        <div class="about-row"><span class="ar-key">status</span><span class="ar-val green">open to projects</span></div>
+        <div class="about-row"><span class="ar-key">github</span><span class="ar-val blue">@gsxuza</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div>
+        <div class="sec-label sr">contact</div>
+        <h2 class="contact-title sr s1">Let's build<br>something.</h2>
+        <p class="contact-sub sr s2">Open to freelance projects, collaborations, and interesting technical conversations. Response time: under 24h.</p>
+      </div>
+      <div class="contact-links sr s1">
+        <a href="https://github.com/gsxuza" target="_blank" class="contact-link">
+          <div class="cl-left">
+            <div class="cl-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
+            </div>
+            <div class="cl-info"><p>GitHub</p><span>github.com/gsxuza</span></div>
+          </div>
+          <span class="cl-arrow">→</span>
+        </a>
+        <a href="mailto:gsouza.6001@gmail.com" class="contact-link">
+          <div class="cl-left">
+            <div class="cl-icon">✉️</div>
+            <div class="cl-info"><p>Email</p><span>gsouza.6001@gmail.com</span></div>
+          </div>
+          <span class="cl-arrow">→</span>
+        </a>
+        <a href="https://wa.me/5511969458417" target="_blank" class="contact-link">
+          <div class="cl-left">
+            <div class="cl-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+            </div>
+            <div class="cl-info"><p>WhatsApp</p><span>+55 11 96945-8417</span></div>
+          </div>
+          <span class="cl-arrow">→</span>
+        </a>
+        <a href="https://instagram.com/gsxuza.dev" target="_blank" class="contact-link">
+          <div class="cl-left">
+            <div class="cl-icon">📸</div>
+            <div class="cl-info"><p>Instagram</p><span>@gsxuza.dev</span></div>
+          </div>
+          <span class="cl-arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot-inner">
+    <div class="foot-left">gsxuza · built with HTML, CSS, JS · deployed on GitHub Pages</div>
+    <div class="foot-right">
+      <a href="https://github.com/gsxuza" target="_blank">github</a>
+      <a href="https://gsxuza.github.io" target="_blank">commercial</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// PROGRESS
+window.addEventListener('scroll',()=>{
+  const s=document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;
+  document.getElementById('prog').style.width=(s/h*100)+'%';
+  document.getElementById('nav').classList.toggle('solid',s>40);
+},{passive:true});
+
+// SCROLL REVEAL
+const obs=new IntersectionObserver(e=>e.forEach(x=>{if(x.isIntersecting)x.target.classList.add('in')}),{threshold:.1,rootMargin:'0px 0px -50px 0px'});
+document.querySelectorAll('.sr').forEach(el=>obs.observe(el));
+
+// TERMINAL ANIMATION
+const lines=[
+  {type:'cmd', prompt:'$', text:'npx gsxuza', delay:400},
+  {type:'out', text:'<span class="c">// loading developer profile...</span>', delay:900},
+  {type:'blank', delay:1100},
+  {type:'out', text:'<span class="k">name</span>        <span class="v">"Guilherme Souza"</span>', delay:1200},
+  {type:'out', text:'<span class="k">handle</span>      <span class="s">@gsxuza</span>', delay:1350},
+  {type:'out', text:'<span class="k">role</span>        <span class="v">"Full-stack Developer"</span>', delay:1500},
+  {type:'out', text:'<span class="k">stack</span>       <span class="v">["JS", "Node.js", "Python", "React"]</span>', delay:1650},
+  {type:'out', text:'<span class="k">building</span>    <span class="v">"ATLAS — AI for industrial mechanics"</span>', delay:1800},
+  {type:'out', text:'<span class="k">location</span>    <span class="v">"Guarulhos, BR"</span>', delay:1950},
+  {type:'out', text:'<span class="k">status</span>      <span class="s">"open to projects ✓"</span>', delay:2100},
+  {type:'blank', delay:2250},
+  {type:'cmd', prompt:'$', text:'_', delay:2350, cursor:true},
+];
+
+const body=document.getElementById('termBody');
+lines.forEach(l=>{
+  setTimeout(()=>{
+    const div=document.createElement('div');
+    div.className='term-line show';
+    if(l.type==='blank'){div.innerHTML='&nbsp;';body.appendChild(div);return;}
+    if(l.type==='cmd'){
+      div.innerHTML=`<span class="term-prompt">${l.prompt}</span><span class="term-cmd"> ${l.text}${l.cursor?'<span class="term-cursor"></span>':''}</span>`;
+    } else {
+      div.innerHTML=`<span class="term-out"> ${l.text}</span>`;
+    }
+    body.appendChild(div);
+    body.scrollTop=body.scrollHeight;
+  },l.delay);
+});
+</script>
+</body>
+</html>
